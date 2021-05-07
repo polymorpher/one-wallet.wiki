@@ -1,4 +1,5 @@
-**DRAFT v0.0.4** | 2020-05-06
+
+**DRAFT v0.0.3** | 2020-05-06
 
 ## Overview
 
@@ -72,17 +73,35 @@ Under the above assumptions, SmartOTP offers excellent security. SmartOTP remain
 
 ## ONE Wallet Technical Design
 
-The core of ONE Wallet is the client **C** and the smart contract **S**, both made open source and [available on Github](https://github.com/hashmesan/harmony-totp) (work in progress). At this stage, we are leaving the design of the user interface and wrappers around the client **C** to the next stage of the project. We are open for other developers to contribute, or to build their own wallet based on our core.
+The core of ONE Wallet is the client **C** and the smart contract **S**, both made open source and [available on Github](https://github.com/hashmesan/harmony-totp) (work in progress). The authenticator is Google Authenticator. At this stage, we are leaving the design of the user interface and wrappers around the client **C** to the next stage of the project. We are open for other developers to contribute, or to build their own wallet based on our core.
 
 ### Context
 
-Since ONE Wallet is a smart contract wallet, it needs to be deployed by another wallet address. We assume the user owns that wallet address 
+Since ONE Wallet is a smart contract wallet, it needs to be deployed by another wallet address. We assume wallet address was already created and managed by the user. This wallet address, having its own private key, needs also to assume the role to initiate operations and pay for gas cost. The user may use this address as a guardian (for fund reocvery).
 
-We use Google Authenticator **A** 
+At the next stage of development, we may generate and manage this wallet address on the user's behalf. But for now, we focus our discussion and analysis on the client **C**, the smart contract **S** only, and how the user **U** interact with them using their Google Authenticator **A**. We also limit our initial discussion to the authentication provided by **A** only, as opposed to many other possible forms of authentications (guardians, social login)
 
 ### Components
 
 ### Operations
+
+#### Creating Wallet
+
+#### Transfer Funds
+
+##### Small Transfer
+
+##### Large Transfer
+
+#### Guardian
+
+##### Add
+
+##### Remove
+
+#### Drain Funds
+
+#### (TODO) Social Authentication
 
 ### Security
 
