@@ -60,6 +60,7 @@ Following the assumptions in SmartOTP:
 4. The smart contract wallet **S** only keeps the root<sup>[3](#f3)</sup> of the merkle tree created in (3). The roots are sufficient to verify whether an OTP is valid. 
 
 <a name="f2">[2]</a>: The paper also introduces several optimizations to reduce the number of hashes by several orders of magnitudes. As discussed below, they cannot be used with Google Authenticator, so we omit the details here.
+
 <a name="f3">[3]</a>: The papers suggests to cache a layer of nodes below the root to reduce compute cost in practice. This is not essential in our use case as the gas cost on Harmony network is cheap.
 
 #### Security
