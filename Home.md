@@ -1,4 +1,3 @@
-
 **DRAFT v0.0.4** | 2020-05-06
 
 ## Overview
@@ -21,7 +20,7 @@ Features:
 
 [One Pager](http://harmony.one/1wallet) | [Roadmap](https://docs.google.com/document/d/1Ojyjm1MDT3CPHCOw36pCUQTSyRVdTI8XnEOb0m1VZkk/edit#heading=h.b6hs847sk2vn) | [Discussions](https://docs.google.com/document/d/1Ojyjm1MDT3CPHCOw36pCUQTSyRVdTI8XnEOb0m1VZkk/edit#heading=h.sbj5y85h1hg8)
 
-ONE Wallet runs on Harmony network, one of the fastest blockchains in the world, significantly outperforms Ethereum by many benchmarks. 
+ONE Wallet runs on Harmony network, a fast blockchain based on proof-of-stakes consensus. It is compatible with apps that run on Ethereum, but substantially outperforms Ethereum in many ways (most significantly, fees and consensus time). 
 
 ## Technical Background
 
@@ -73,9 +72,13 @@ Under the above assumptions, SmartOTP offers excellent security. SmartOTP remain
 
 ## ONE Wallet Technical Design
 
-The core of ONE wallet is the client **C** and the smart contract **S**, both made open source and [available on Github](https://github.com/hashmesan/harmony-totp) (work in progress). 
+The core of ONE Wallet is the client **C** and the smart contract **S**, both made open source and [available on Github](https://github.com/hashmesan/harmony-totp) (work in progress). At this stage, we are leaving the design of the user interface and wrappers around the client **C** to the next stage of the project. We are open for other developers to contribute, or to build their own wallet based on our core.
 
-....TODO....  
+### Context
+
+Since ONE Wallet is a smart contract wallet, it needs to be deployed by another wallet address. We assume the user owns that wallet address 
+
+We use Google Authenticator **A** 
 
 ### Components
 
