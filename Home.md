@@ -48,16 +48,16 @@ Overall, there are several key obstacles in adopting SmartOTP:
 
 #### Notations
 
-Using the notation in the paper, we have: a user ![formula](https://render.githubusercontent.com/render/math?math=$$\mathbb{U}$$), a client-side program ![formula](https://render.githubusercontent.com/render/math?math=$$\mathbb{C}$$) (similar to MetaMask), a hardware wallet ![formula](https://render.githubusercontent.com/render/math?math=$$\mathbb{W}$$) (similar to Trezor), and the smart contract wallet ![formula](https://render.githubusercontent.com/render/math?math=$$\mathbb{S}$$) (the smart contracts holding the user's funds and perform a variety of operations). The hardware wallet maintains the private key and produces signatures for all transactions. For our use case, we consider the client ![formula](https://render.githubusercontent.com/render/math?math=$$\mathbb{C}$$) merged together with the hardware wallet ![formula](https://render.githubusercontent.com/render/math?math=$$\mathbb{W}$$), and refer them altogether as ![formula](https://render.githubusercontent.com/render/math?math=$$\mathbb{C}$$). 
+Using the notation in the paper, we have: a user ![formula](https://render.githubusercontent.com/render/math?math=$\\mathbb{U}$), a client-side program ![formula](https://render.githubusercontent.com/render/math?math=$\\mathbb{C}$) (similar to MetaMask), a hardware wallet ![formula](https://render.githubusercontent.com/render/math?math=$\\mathbb{W}$) (similar to Trezor), and the smart contract wallet ![formula](https://render.githubusercontent.com/render/math?math=$\\mathbb{S}$) (the smart contracts holding the user's funds and perform a variety of operations). The hardware wallet maintains the private key and produces signatures for all transactions. For our use case, we consider the client ![formula](https://render.githubusercontent.com/render/math?math=$\\mathbb{C}$) merged together with the hardware wallet ![formula](https://render.githubusercontent.com/render/math?math=$\\mathbb{W}$), and refer them altogether as ![formula](https://render.githubusercontent.com/render/math?math=$\\mathbb{C}$). 
 
 #### Assumptions
 
 Following the assumptions in SmartOTP:
 
-1. The secret seed for OTP is only stored and kept on the authenticator ![formula](https://render.githubusercontent.com/render/math?math=$$\mathbb{A}$$).
-2. The client keeps a copy of the seed only prior to the creation of the smart contract wallet ![formula](https://render.githubusercontent.com/render/math?math=$$\mathbb{S}$$). 
-3. When the wallet is created, the client generates a large number of OTPs with seed. These OTPs are then hashed and built into a merkle tree[^2]. The hashed values are kept in client ![formula](https://render.githubusercontent.com/render/math?math=$$\mathbb{C}$$) only. They will be used in computing proofs for operations. The seed is discarded after the wallet is created.
-4. The smart contract wallet ![formula](https://render.githubusercontent.com/render/math?math=$$\mathbb{S}$$) only keeps the root[^3] of the merkle tree created in (3). The roots are sufficient to verify whether an OTP is valid. 
+1. The secret seed for OTP is only stored and kept on the authenticator ![formula](https://render.githubusercontent.com/render/math?math=$\\mathbb{A}$).
+2. The client keeps a copy of the seed only prior to the creation of the smart contract wallet ![formula](https://render.githubusercontent.com/render/math?math=$\\mathbb{S}$). 
+3. When the wallet is created, the client generates a large number of OTPs with seed. These OTPs are then hashed and built into a merkle tree[^2]. The hashed values are kept in client ![formula](https://render.githubusercontent.com/render/math?math=$\\mathbb{C}$) only. They will be used in computing proofs for operations. The seed is discarded after the wallet is created.
+4. The smart contract wallet ![formula](https://render.githubusercontent.com/render/math?math=$\\mathbb{S}$) only keeps the root[^3] of the merkle tree created in (3). The roots are sufficient to verify whether an OTP is valid. 
 
 [^2]: The paper also introduces several optimizations to reduce the number of hashes by several orders of magnitudes. As discussed below, they cannot be used with Google Authenticator, so we omit the details here.
 [^3]: The papers suggests to cache a layer of nodes below the root to reduce compute cost in practice. This is not essential in our use case as the gas cost on Harmony network is cheap.
@@ -71,7 +71,7 @@ Under the above assumptions, SmartOTP offers excellent security. SmartOTP remain
 
 ## ONE Wallet Technical Design
 
-The core of ONE wallet is the client ![formula](https://render.githubusercontent.com/render/math?math=$$\mathbb{C}$$) and the smart contract ![formula](https://render.githubusercontent.com/render/math?math=$$\mathbb{S}$$), both made open source and [available on Github](https://github.com/hashmesan/harmony-totp) (work in progress). 
+The core of ONE wallet is the client ![formula](https://render.githubusercontent.com/render/math?math=$\\mathbb{C}$) and the smart contract ![formula](https://render.githubusercontent.com/render/math?math=$\\mathbb{S}$), both made open source and [available on Github](https://github.com/hashmesan/harmony-totp) (work in progress). 
   
 
 ### Components
