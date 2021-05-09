@@ -1,5 +1,10 @@
 **DRAFT v0.0.4** | 2020-05-07
 
+[1-Page Project Summary](http://harmony.one/1wallet) 
+| [Demo & Code](https://github.com/hashmesan/harmony-totp)
+| [Harmony's Wallet Strategy](https://twitter.com/stse/status/1390810619834638336)
+| [Reference & Discussion](https://docs.google.com/document/d/1Ojyjm1MDT3CPHCOw36pCUQTSyRVdTI8XnEOb0m1VZkk/edit#heading=h.sbj5y85h1hg8)
+
 ## Overview
 
 ONE Wallet is a non-custodial crypto wallet optimized for everyday use cases. It is designed to be more secure and easier to use than existing crypto wallets and engineered to be more resilient to theft and accidental loss. Users can send payments as efficiently and securely as Venmo, Paypal, or Coinbase Wallet, and recover funds when they forget passwords. However, as a non-custodial wallet operating on smart contracts, the user would retain all control rather than being forced to trust a company or a person and give up all control to them. 
@@ -16,9 +21,6 @@ Features:
   - **Fund recovery**: Set the last resort address for fund recovery so you would not lose all your funds even in the worst case 
   - **Guardians**: Invite others to guard your wallet: establish identities, recover accounts, authorize sensitive transactions  
   - **Multi-factor authentication**: Authorize sensitive operations (e.g., sending $100000, destroy wallet, adding/removing identities) using multiple mechanisms together (e.g., Twitter + Google Authenticator code + Guardian)
-
-
-[One Pager](http://harmony.one/1wallet) | [Roadmap](https://docs.google.com/document/d/1Ojyjm1MDT3CPHCOw36pCUQTSyRVdTI8XnEOb0m1VZkk/edit#heading=h.b6hs847sk2vn) | [Discussions](https://docs.google.com/document/d/1Ojyjm1MDT3CPHCOw36pCUQTSyRVdTI8XnEOb0m1VZkk/edit#heading=h.sbj5y85h1hg8)
 
 ONE Wallet runs on Harmony network, a fast blockchain based on proof-of-stakes consensus. It is compatible with apps that run on Ethereum, but substantially outperforms Ethereum in many ways (most significantly, fees and consensus time). 
 
