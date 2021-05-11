@@ -1,4 +1,4 @@
-**DRAFT v0.0.4** | 2020-05-07
+**DRAFT v0.0.6** | 2020-05-10
 
 [1-Page Project Summary](http://harmony.one/1wallet) 
 | [Demo & Code](https://github.com/hashmesan/harmony-totp)
@@ -22,17 +22,20 @@ Features:
   - **Guardians**: Invite others to guard your wallet: establish identities, recover accounts, authorize sensitive transactions  
   - **Multi-factor authentication**: Authorize sensitive operations (e.g., sending $100000, destroy wallet, adding/removing identities) using multiple mechanisms together (e.g., Twitter + Google Authenticator code + Guardian)
 
+
+[One Pager](http://harmony.one/1wallet) | [Roadmap](https://docs.google.com/document/d/1Ojyjm1MDT3CPHCOw36pCUQTSyRVdTI8XnEOb0m1VZkk/edit#heading=h.b6hs847sk2vn) | [Discussions](https://docs.google.com/document/d/1Ojyjm1MDT3CPHCOw36pCUQTSyRVdTI8XnEOb0m1VZkk/edit#heading=h.sbj5y85h1hg8)
+
 ONE Wallet runs on Harmony network, a fast blockchain based on proof-of-stakes consensus. It is compatible with apps that run on Ethereum, but substantially outperforms Ethereum in many ways (most significantly, fees and consensus time). 
 
 ## Technical Background
 
 ### Challenges with Two-factor Authentication (2FA) on Blockchain
 
-After two decades of security incidents, password leaks, and privacy movements, two-factor authentication and one-time password (OTP) already became ubiquitous in non-blockchain applications. Today, an app that does not have 2FA implemented may be considered insecure and look out of place. Among 2FA implementations, Google Authenticator (GA) is arguably the most popular method for generating an OTP (aside from sending OTP by text messages). With GA, a 6-digit code<sup>[1](#f1)</sup> OTP is generated using the current timestamp and a secret seed. The seed is typically generated and stored by the app's server, displayed on the screen as a QR code, then transmitted by the user to the GA app by a camera scan. The QR code encodes the seed itself and some configuration parameters. The seed is permanently stored on GA and can be exported by the user at any time. The server can validate a user's identity by verifying whether the user is providing an expected QR code.
+After two decades of security incidents, password leaks, and privacy movements, two-factor authentication and one-time password (OTP) already became ubiquitous in non-blockchain applications. Today, an app that does not have 2FA implemented may be considered insecure and look out of place. Among 2FA implementations, Google Authenticator (GA) is arguably the most popular method for generating an OTP (aside from sending OTP by text messages). With GA, a 6-digit code<sup>[1](#f1)</sup> OTP is generated using the current timestamp and a secret seed. The code remains valid for 30 seconds, aftwards a new code is generated. The seed is typically generated and stored by the app's server, displayed on the screen as a QR code, then transmitted by the user to the GA app by a camera scan. The QR code encodes the seed itself and some configuration parameters. The seed is permanently stored on GA and can be exported by the user at any time. The server can validate a user's identity by verifying whether the user is providing an expected QR code.
 
 On a public blockchain, the role of a server is replaced by the smart contract, where the execution code and parameters are visible to the public by default. Therefore, we can no longer store the secret seed can on-chain. Otherwise, the seed would be visible to everyone. The challenge is to find a way to verify an OTP is valid at a given time without exposing any secret while assuming all execution data are visible to attackers. On top of that, the design must consider potential delays in blockchain consensus and blockchain's execution and storage cost. 
 
-<a name="f1">[1]</a> Although the iOS version supports 8-digit code and more secure algorithms, the Android version only supports the most basic algorithm with 6-digit code. See an [in-depth analysis by Laban Sköllermark](https://labanskoller.se/blog/2019/07/11/many-common-mobile-authenticator-apps-accept-qr-codes-for-modes-they-dont-support/)
+<a name="f1">[1]</a> Although the iOS version supports 8-digit code, more secure algorithms, and additional options such as generating a new-code every 60 seconds instead of 30 seconds, the Android version only supports the most basic algorithm with 6-digit code. See an [in-depth analysis by Laban Sköllermark](https://labanskoller.se/blog/2019/07/11/many-common-mobile-authenticator-apps-accept-qr-codes-for-modes-they-dont-support/)
 
 ### SmartOTP
 
@@ -43,8 +46,8 @@ Our design extends from the groundwork laid by [SmartOTP (Homoliak et al., 2018)
 Overall, there are several major obstacles in adopting SmartOTP:
 
 1. The OTP is not a time-based OTP similar to that of Google Authenticator. Generating an OTP requires an operation ID as an input parameter instead of the current time.
-2. The OTP is very long (at least 128-bit, compared to 20-bit for a 6-digit code in Google Authenticator). 
-3. The authenticator computes the OTP based on a customized function of the input (the operation ID and the seed). 
+2. The OTP is very long (at least 128-bit, compared to 20-bit for a 6-digit code in Google Authenticator).
+3. The authenticator computes the OTP based on a customized function of the input (the operation ID and the seed). [*](#issue-beta-function)
 4. All operations must be initiated using a signature confirmation, marked as pending, then later confirmed by the OTP.
 5. A separate hardware wallet is assumed to carry the private keys and perform signing (and authorization) of the initialization of an operation. 
 
@@ -82,7 +85,42 @@ Since ONE Wallet is a smart contract wallet, it needs to be deployed by another 
 
 At the next stage of development, we may generate and manage this wallet address on the user's behalf. But for now, we focus our discussion and analysis on the client **C**, the smart contract **S** only, and how the user **U** interact with them using their Google Authenticator **A**. We also limit our initial discussion to the additional authentication provided by authenticator **A** only, as opposed to many other possible forms of authentications (guardians, social login)
 
+In the sections below, we first define the elements the wallet uses in its operations and refer back to the SmartOTP paper if a similar element is used in the design of SmartOTP. Afterwards, we show how each elemenet is used in operations between the user and the wallet.
+
 ### Components
+
+#### Client 
+
+##### OTP Seed
+
+OTP Seed is a random string generated by the Client and encoded in the QR code which is subsequently scanned by the user to initialize the Google Authenticator. The seed is destroyed after hashed values of potential OTPs are computed, **prior to** the creation of the wallet. Based on [RFC4226](https://www.ietf.org/rfc/rfc4226.txt) the secret seed must be at least 128-bit (16 characters long). The recommended length is 160-bit. In ONE Wallet we uses a random string of 160-bit long (20 characters). 
+
+Note that, in SmartOTP paper, the seed is generated by the Authenticator instead of the Client, and copied to Client in some air-gapped manner via QR Code (displayed on the authenticator) or a microSD card. We changed this mechanism because Google Authenticator cannot generate seed values on its own, and such change does not make the wallet less secure. If the Client is compromised during the creation of the wallet, the wallet would be compromised regardless of where the seed is generated. 
+
+##### OTP Merkle Tree
+
+OTP Merkle Tree is a merkle tree constructed using hashed values of all the OTP codes enumerated for the expected lifespan of the wallet. The construction process is same as a standard merkle tree: the hashed values of the enumerated OTP codes are placed as the leaves of the tree, and the inner nodes of the tree are the hash of the concatenation of the consecutive hash pair from the layer below, starting from the leaves.
+
+##### OTP Proof
+
+OTP Proof is a path from a leaf to the root of the OTP Merkle Tree, plus an OTP code itself. In SmartOTP, the OTP Merkle Tree is not assumed to be secret. The OTP Proof is submitted to the Smart Contract as part of the proof during OTP validation. This implies whenever an OTP is used in an operation submitted to the blockchain, its sibling and ancestors on the merkle-tree are exposed to the public. Since SmartOTP's custom Authenticator re-uses all OTP codes for multiple times (while maintaining security by leveraging hashchains), the OTP Merkle Tree is completely made public soon after all OTP codes are used at least once.
+
+##### Visibility of OTP Merkle Tree
+
+In our design, the OTP Merkle Tree is not necessarily made public. This is because of two key differences: (1) the OTPs generated by Google Authenticator are time-based, and (2) the OTPs are never re-used. Since each OTP code is valid for 30 seconds, we only need to generate about 1 million<sup>[6](#f6)</sup> codes to cover an one-year lifespan of a wallet. In all but the most extreme corner use cases, the user would not be using the wallet all the time during the lifespan of the wallet, hence only a very small portion of the 1 million OTP codes would be used. Since time monotonically increases, and we are unable to embed a custom function in the Authenticator (as mentioned in [previous section](#issue-beta-function)), we would not be following any pattern to reuse a OTP code that was used in previous operations<sup>[7](#f7)</sup>.  
+
+At any time an OTP Proof is submitted as proof and made public, only its immediate sibling and ancestors are made public. This means all other values on the leaves (i.e. the hashes of the OTPs) would remain undisclosed until a corresponding OTP or its sibling's corresponding OTP is used. Therefore, we may assume the OTP Merkle Tree is semi-private, and leverage this property in our design. For example, we may create a "shallow copy" of the wallet offering limited functionalities to be used in an insecure environment (e.g. work phone, work laptop, family-shared computer), by providing a copy of the OTP Merkle Tree and allow some operations to be authorized by using the tree and an OTP code.
+
+<a name="f6">[6]</a>: 3600 seconds / 30 seconds * 24 hours/day * 365 days/year ~= 1 million codes / year
+
+<a name="f7">[7]</a>: Collision to previously used code would still occur, since there are only 1,000,000 codes available for a 6-digit OTP code. However, such collision would not be based on any tractable pattern.
+
+#### Smart Contract
+
+
+
+#### Authenticator
+
 
 ### Operations
 
