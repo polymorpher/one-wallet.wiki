@@ -1,9 +1,10 @@
 **DRAFT v0.0.6** | 2020-05-10
 
 [1-Page Project Summary](http://harmony.one/1wallet) 
-| [Demo & Code](https://github.com/hashmesan/harmony-totp)
-| [Harmony's Wallet Strategy](https://twitter.com/stse/status/1390810619834638336)
-| [Reference & Discussion](https://docs.google.com/document/d/1Ojyjm1MDT3CPHCOw36pCUQTSyRVdTI8XnEOb0m1VZkk/edit#heading=h.sbj5y85h1hg8)
+[Demo & Code](https://github.com/hashmesan/harmony-totp)
+[Harmony's Wallet Strategy](https://twitter.com/stse/status/1390810619834638336)
+[Reference & Discussion](https://docs.google.com/document/d/1Ojyjm1MDT3CPHCOw36pCUQTSyRVdTI8XnEOb0m1VZkk/edit#heading=h.sbj5y85h1hg8)
+[UX Research](https://docs.google.com/presentation/d/1ou6tUQ6O-EIxukpiNJ9VQrBaKL_z6EZ3DILbOpWvpL4/edit)
 
 ## Overview
 
