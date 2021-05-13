@@ -1,4 +1,4 @@
-**DRAFT v0.0.6** | 2020-05-10
+**DRAFT v0.0.7** | 2020-05-12
 
 [1-Page Project Summary](http://harmony.one/1wallet) 
 
@@ -8,8 +8,47 @@
 
 [Reference & Discussion](https://docs.google.com/document/d/1Ojyjm1MDT3CPHCOw36pCUQTSyRVdTI8XnEOb0m1VZkk/edit#heading=h.sbj5y85h1hg8)
 
-[UX Research](https://docs.google.com/presentation/d/1ou6tUQ6O-EIxukpiNJ9VQrBaKL_z6EZ3DILbOpWvpL4/edit)
 
+Table of Contents
+=================
+
+* [Table of Contents](#table-of-contents)
+  * [Overview](#overview)
+  * [Technical Background](#technical-background)
+    * [Challenges with Two\-factor Authentication (2FA) on Blockchain](#challenges-with-two-factor-authentication-2fa-on-blockchain)
+    * [SmartOTP](#smartotp)
+      * [Key issues for adoption](#key-issues-for-adoption)
+      * [Notations](#notations)
+      * [Assumptions](#assumptions)
+      * [Security](#security)
+  * [ONE Wallet Technical Design](#one-wallet-technical-design)
+    * [Context](#context)
+    * [Components](#components)
+      * [Client](#client)
+        * [OTP Seed](#otp-seed)
+        * [OTP](#otp)
+        * [OTP Merkle Tree](#otp-merkle-tree)
+        * [OTP Proof](#otp-proof)
+        * [Visibility of OTP Merkle Tree](#visibility-of-otp-merkle-tree)
+        * [Enhanced Security Mode](#enhanced-security-mode)
+      * [Authenticator](#authenticator)
+        * [OTP Seed](#otp-seed-1)
+        * [OTP](#otp-1)
+      * [Smart Contract](#smart-contract)
+    * [Operations](#operations)
+      * [Creating Wallet](#creating-wallet)
+      * [Transfer Funds](#transfer-funds)
+        * [Small Transfer](#small-transfer)
+        * [Large Transfer](#large-transfer)
+      * [Guardian](#guardian)
+        * [Add](#add)
+        * [Remove](#remove)
+      * [Drain Funds](#drain-funds)
+      * [(TODO) Social Authentication](#todo-social-authentication)
+    * [Security](#security-1)
+    * [Open Problems](#open-problems)
+
+  
 ## Overview
 
 ONE Wallet is a non-custodial crypto wallet optimized for everyday use cases. It is designed to be more secure and easier to use than existing crypto wallets and engineered to be more resilient to theft and accidental loss. Users can send payments as efficiently and securely as Venmo, Paypal, or Coinbase Wallet, and recover funds when they forget passwords. However, as a non-custodial wallet operating on smart contracts, the user would retain all control rather than being forced to trust a company or a person and give up all control to them. 
@@ -82,13 +121,13 @@ Under the above assumptions, SmartOTP offers excellent security. SmartOTP remain
 
 ## ONE Wallet Technical Design
 
-The core of ONE Wallet is the client **C** and the smart contract **S**, both made open source and [available on Github](https://github.com/hashmesan/harmony-totp) (work in progress). The authenticator is Google Authenticator. At this stage, we are leaving the design of the user interface and wrappers around the client **C** to the next stage of the project. We are open for other developers to contribute, or to build their own wallet based on our core.
+The core of ONE Wallet is the client **C** and the smart contract **S**. A proof-of-concept (work in progress) is made open source and [available on Github](https://github.com/hashmesan/harmony-totp). The authenticator is Google Authenticator. At this stage, we are leaving the design of the user interface and wrappers around the client **C** to the next stage of the project. We are open for other developers to contribute, or to build their own wallet based on our core.
 
 ### Context
 
 Since ONE Wallet is a smart contract wallet, it needs to be deployed by another wallet address. We assume wallet address was already created and managed by the user. This wallet address, having its own private key, needs also to assume the role to initiate operations and pay for gas cost. The user may use this address as a guardian (for fund reocvery).
 
-At the next stage of development, we may generate and manage this wallet address on the user's behalf. But for now, we focus our discussion and analysis on the client **C**, the smart contract **S** only, and how the user **U** interact with them using their Google Authenticator **A**. We also limit our initial discussion to the additional authentication provided by authenticator **A** only, as opposed to many other possible forms of authentications (guardians, social login)
+At the next stage of development, we may generate and manage this wallet address on the user's behalf. But for now, we focus our discussion and analysis on the client **C**, the smart contract **S** only, and how the user **U** interact with them using their Google Authenticator **A**. We also limit our initial discussion to the additional authentication provided by authenticator **A** only, as opposed to many other possible forms of authentications (guardians, social login). To address security concerns and issues identified in previous sections, we also introduce an enhanced security mode which makes uses of multiple OTPs and counter-based OTPs, in addition to the default settings which only a single time-based OTP is used.
 
 In the sections below, we first define the elements the wallet uses in its operations and refer back to the SmartOTP paper if a similar element is used in the design of SmartOTP. Afterwards, we show how each elemenet is used in operations between the user and the wallet.
 
@@ -102,6 +141,12 @@ OTP Seed is a random string generated by the Client and encoded in the QR code w
 
 Note that, in SmartOTP paper, the seed is generated by the Authenticator instead of the Client, and copied to Client in some air-gapped manner via QR Code (displayed on the authenticator) or a microSD card. We changed this mechanism because Google Authenticator cannot generate seed values on its own, and such change does not make the wallet less secure. If the Client is compromised during the creation of the wallet, the wallet would be compromised regardless of where the seed is generated. 
 
+##### OTP
+
+OTP codes are generated and temporarily held at the Client only during the construction of OTP Merkle Tree, using exactly the same algorithms<sup>[6](#f6)</sup> the Authenticator would use. During OTP code generation, we enumerate possible input values (time or counter) for the OTP algorithms for a reasonably long foreseeble future. After the OTP Merkle Tree is generated, the OTPs are destroyed. The OTP codes themselves cannot be recovered from the Merkle Tree aside from using brute-force attacks. Since brute-force attacks on 1 million possible codes is trivially simple, if the OTP Merkle Tree is constructed using hashes of single OTP codes as leaves, the original OTP codes would be trivially recovered from the OTP Merkle Tree. In this scenario the OTP codes would not be able to offer an additional layer of security protection if the Client is compromised, sine the OTP Merkle Tree (see below) is stored in the Client. Nonethless, such OTP codes can still be useful in making small transfer convinient. See later sections for a detailed discussions. Additionally, our designs in the Enhanced Security Mode address this issue by grouping multiple OTPs together before they are hashed and used as leaves, thus makes brute-force attacks exceedingly difficult.    
+
+<a name="f6">[6]</a>: A [mathematical construction](https://www.wikiwand.com/en/HMAC-based_One-Time_Password) is provided on Wikipedia. A [step-by-step tutorial with code examples](https://hackernoon.com/how-to-implement-google-authenticator-two-factor-auth-in-javascript-091wy3vh3) are available at Hackernoon.  
+
 ##### OTP Merkle Tree
 
 OTP Merkle Tree is a merkle tree constructed using hashed values of all the OTP codes enumerated for the expected lifespan of the wallet. The construction process is same as a standard merkle tree: the hashed values of the enumerated OTP codes are placed as the leaves of the tree, and the inner nodes of the tree are the hash of the concatenation of the consecutive hash pair from the layer below, starting from the leaves.
@@ -112,19 +157,48 @@ OTP Proof is a path from a leaf to the root of the OTP Merkle Tree, plus an OTP 
 
 ##### Visibility of OTP Merkle Tree
 
-In our design, the OTP Merkle Tree is not necessarily made public. This is because of two key differences: (1) the OTPs generated by Google Authenticator are time-based, and (2) the OTPs are never re-used. Since each OTP code is valid for 30 seconds, we only need to generate about 1 million<sup>[6](#f6)</sup> codes to cover an one-year lifespan of a wallet. In all but the most extreme corner use cases, the user would not be using the wallet all the time during the lifespan of the wallet, hence only a very small portion of the 1 million OTP codes would be used. Since time monotonically increases, and we are unable to embed a custom function in the Authenticator (as mentioned in [previous section](#issue-beta-function)), we would not be following any pattern to reuse a OTP code that was used in previous operations<sup>[7](#f7)</sup>.  
+In our design, the OTP Merkle Tree is not necessarily made public. This is because of two key differences: (1) the OTPs generated by Google Authenticator are time-based, and (2) the OTPs are never re-used. Since each OTP code is valid for 30 seconds, we only need to generate about 1 million<sup>[7](#f7)</sup> codes to cover an one-year lifespan of a wallet. In all but the most extreme corner use cases, the user would not be using the wallet all the time during the lifespan of the wallet, hence only a very small portion of the 1 million OTP codes would be used. Since time monotonically increases, and we are unable to embed a custom function in the Authenticator (as mentioned in [previous section](#issue-beta-function)), we would not be following any pattern to reuse a OTP code that was used in previous operations<sup>[8](#f8)</sup>.  
 
 At any time an OTP Proof is submitted as proof and made public, only its immediate sibling and ancestors are made public. This means all other values on the leaves (i.e. the hashes of the OTPs) would remain undisclosed until a corresponding OTP or its sibling's corresponding OTP is used. Therefore, we may assume the OTP Merkle Tree is semi-private, and leverage this property in our design. For example, we may create a "shallow copy" of the wallet offering limited functionalities to be used in an insecure environment (e.g. work phone, work laptop, family-shared computer), by providing a copy of the OTP Merkle Tree and allow some operations to be authorized by using the tree and an OTP code.
 
-<a name="f6">[6]</a>: 3600 seconds / 30 seconds * 24 hours/day * 365 days/year ~= 1 million codes / year
+<a name="f7">[7]</a>: 3600 seconds / 30 seconds * 24 hours/day * 365 days/year ~= 1 million codes / year
 
-<a name="f7">[7]</a>: Collision to previously used code would still occur, since there are only 1,000,000 codes available for a 6-digit OTP code. However, such collision would not be based on any tractable pattern.
+<a name="f8">[8]</a>: Collision to previously used code would still occur, since there are only 1,000,000 codes available for a 6-digit OTP code. However, such collision would not be based on any tractable pattern.
+
+
+##### Enhanced Security Mode
+
+In Enhanced Security Mode, we use one or more additional counter-based OTP Seeds to configure the Authenticator, and generate associated OTP Merkle Tree accordingly. Different security levels may require different numbers of conseuctive OTPs to be provided to confirm a transaction. Thus, the OTPs must be first grouped together into n-tuples before being hashed and used as the leaves to generate the Merkle Tree, where n is the number of consecutive OTPs required. 
+
+#### Authenticator
+
+As discussed above, the Authenticator we use is a standard Google Authenticator that can be downloaded from [iOS](https://apps.apple.com/us/app/google-authenticator/id388497605) and [Android](https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2&hl=en_US&gl=US) stores. Because of the compatibility issues<sup>[1](#f1)</sup> described above in the Android version of the Google Authenticator, we limit the configuration parameters<sup>[9](#f9)</sup> to using 6-digit OTP code, SHA1 hash function, and time-based OTP code with a refreshing interval of 30-seconds. 
+
+Despite the shortcomings, both Android and iOS version of the Google Authenticator also support counter-based OTP code. Although our design is primarily based on time-based OTP codes, in later parts we also use counter-based OTP codes to enhance its security. When counter-based OTP codes are used, we will need to add additional OTP seed to the Authenticator by scanning additional QR codes.  
+
+<a name="f9">[9]</a>: See Google Authenticator [URI format](https://github.com/google/google-authenticator/wiki/Key-Uri-Format) for a detailed description of possible parameters. The QR Code simply encodes the URI.
+
+##### OTP Seed
+
+The Authenticator acquires the OTP seed from the Client when a new wallet is created, by scanning a QR code which also conveys other configurations for the Authenticator. The seed is then permanently stored on the Authenticator until the user manually deletes it. 
+
+It should be noted that Google Authenticator allows the user to export the seed at any time. Therefore, we need to consider two kinds of threats in our security analysis: (1) an attacker who gains visibility into one or more OTP codes, and (2) an attacker who temporarily gains physical or remote access to the user's phone, therefore is able to gain visibility into the OTP seed itself. 
+
+In Enhanced Security Mode, counter-based OTPs are used in addition to time-based OTP. Extra OTP seeds  is stored on the Authenticator and the same analysis applies. 
+
+##### OTP
+
+After the Authenticator is provided with OTP seed(s), the standard time-based OTPs are automatelly generated by Google Authenticator every 30 seconds (with an initial offset so to round off to nearest 30-second interval with respect to Unix epoch). 
+
+The counter-based OTPs used in Enhanced Security Mode are generated only by request from the user (by clicking a refresh button). The OTPs do not expire or refresh themselves, but they are automatically masked by Google Authenticator after a period of inactivity. Under the hood, each time the user refreshes the counter-based OTP, the counter is increased by one. The counter value is a private state inside the Authenticator. Since the user may refresh for an arbitrary number of times, the counter value may be different from what the Client and the Smart Contract anticipates. Therefore, the Client must look ahead and resynchronize<sup>[10](#f10)</sup> its own counter as well as the Smart Contract's, such that all three components would have consistent view of the counter value while verifying the OTP codes. This can be achieved easily at the Client since it possesses the hashed values of (groups of) OTPs (as part of the OTP Merkle Tree stored at the Client), and it may simply look ahead the hash values one-by-one and increment its internal counter until it finds a hash value that matches the hash of the OTP(s) provided by the user. Afterwards, the Client can submit the new counter value to the Smart Contract to achieve resynchronization at the Smart Contract.
+
+<a name="f10">[10]</a>: See also a brief discussion in [RFC4224 Section 7.4 Resynchronization of the Counter](https://datatracker.ietf.org/doc/html/rfc4226#section-7.4)     
+
+
 
 #### Smart Contract
 
 
-
-#### Authenticator
 
 
 ### Operations
@@ -149,4 +223,4 @@ At any time an OTP Proof is submitted as proof and made public, only its immedia
 
 ### Security
 
-### Current Open Problems
+### Open Problems
