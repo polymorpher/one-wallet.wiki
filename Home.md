@@ -1,4 +1,4 @@
-**DRAFT v0.0.8** | 2020-05-13
+**DRAFT v0.0.9** | 2020-05-14
 
 [1-Page Project Summary](http://harmony.one/1wallet) 
 
@@ -351,7 +351,7 @@ Similar to Private-Key Based Authorization, The contract in Enhanced Security Mo
 
 ##### Deactivate Enhanced Security Mode
 
-#### (TODO) Social Authentication
+#### (TODO) Social Identities
 
 ## Security Analysis
 
