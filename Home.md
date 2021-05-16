@@ -11,42 +11,61 @@
 
 ## Table of Contents
 
-  * [Table of Contents](#table-of-contents)
-
-  * [Overview](#overview)
-  * [Technical Background](#technical-background)
-    * [Challenges with Two\-factor Authentication (2FA) on Blockchain](#challenges-with-two-factor-authentication-2fa-on-blockchain)
-    * [SmartOTP](#smartotp)
-      * [Key issues for adoption](#key-issues-for-adoption)
-      * [Notations](#notations)
-      * [Assumptions](#assumptions)
-      * [Security](#security)
-  * [ONE Wallet Technical Design](#one-wallet-technical-design)
-    * [Context](#context)
-    * [Components](#components)
-      * [Client](#client)
-        * [OTP Seed](#otp-seed)
-        * [OTP](#otp)
-        * [OTP Merkle Tree](#otp-merkle-tree)
-        * [OTP Proof](#otp-proof)
-        * [Visibility of OTP Merkle Tree](#visibility-of-otp-merkle-tree)
-        * [Enhanced Security Mode](#enhanced-security-mode)
-      * [Authenticator](#authenticator)
-        * [OTP Seed](#otp-seed-1)
-        * [OTP](#otp-1)
-      * [Smart Contract](#smart-contract)
-    * [Operations](#operations)
+* [Overview](#overview)
+* [Technical Background](#technical-background)
+  * [Challenges with Two\-factor Authentication (2FA) on Blockchain](#challenges-with-two-factor-authentication-2fa-on-blockchain)
+  * [SmartOTP](#smartotp)
+    * [Key issues for adoption](#key-issues-for-adoption)
+    * [Notations](#notations)
+    * [Assumptions](#assumptions)
+    * [Security](#security)
+* [ONE Wallet Technical Design](#one-wallet-technical-design)
+  * [Context](#context)
+  * [Components](#components)
+    * [Client](#client)
+      * [OTP Seed](#otp-seed)
+      * [OTP](#otp)
+      * [OTP Merkle Tree](#otp-merkle-tree)
+      * [OTP Proof](#otp-proof)
+      * [Visibility of OTP Merkle Tree](#visibility-of-otp-merkle-tree)
+      * [Enhanced Security Mode](#enhanced-security-mode)
+    * [Authenticator](#authenticator)
+      * [OTP Seed](#otp-seed-1)
+      * [OTP](#otp-1)
+    * [Smart Contract](#smart-contract)
+      * [Basic Wallet](#basic-wallet)
+      * [Guardians](#guardians)
+      * [Enhanced Security Mode](#enhanced-security-mode-1)
+        * [Private\-Key Based Authorization](#private-key-based-authorization)
+        * [Counter\-based OTP Authorization](#counter-based-otp-authorization)
+  * [Operations](#operations)
+    * [Basic Operations](#basic-operations)
       * [Creating Wallet](#creating-wallet)
       * [Transfer Funds](#transfer-funds)
-        * [Small Transfer](#small-transfer)
-        * [Large Transfer](#large-transfer)
-      * [Guardian](#guardian)
-        * [Add](#add)
-        * [Remove](#remove)
-      * [Drain Funds](#drain-funds)
-      * [(TODO) Social Authentication](#todo-social-authentication)
-    * [Security](#security-1)
-    * [Open Problems](#open-problems)
+        * [Within Safe Threshold (&lt;=$100)](#within-safe-threshold-100)
+        * [Beyond Safe Threshold](#beyond-safe-threshold)
+      * [Increase Daily Limit](#increase-daily-limit)
+        * [Tier 1](#tier-1)
+        * [Tier 2](#tier-2)
+        * [Above Tier 2](#above-tier-2)
+      * [Drain Funds to Last Resort Address](#drain-funds-to-last-resort-address)
+    * [Guardian Operations](#guardian-operations)
+      * [Add Guardian](#add-guardian)
+      * [Remove Guardian](#remove-guardian)
+      * [Initiate Recovery](#initiate-recovery)
+      * [Authorizae Activation of Enhanced Security Mode](#authorizae-activation-of-enhanced-security-mode)
+      * [Confirm to Deactivate Enhanced Security Mode](#confirm-to-deactivate-enhanced-security-mode)
+    * [Enhanced Security Mode Operations](#enhanced-security-mode-operations)
+      * [Private\-Key Based Authorization](#private-key-based-authorization-1)
+        * [Activate](#activate)
+        * [Confirm](#confirm)
+      * [Counter\-based OTP Authorization](#counter-based-otp-authorization-1)
+        * [Activate](#activate-1)
+        * [Confirm](#confirm-1)
+      * [Deactivate Enhanced Security Mode](#deactivate-enhanced-security-mode)
+    * [(TODO) Social Authentication](#todo-social-authentication)
+* [Security Analysis](#security-analysis)
+* [Open Problems](#open-problems)
 
   
 ## Overview
@@ -216,27 +235,124 @@ The Smart Contracts are organized by modules:
 	- Twitter
 	- Telegram
 
+##### Basic Wallet
+
+The Basic Wallet contract aims for simplicity. It provides the most basic, everday wallet operations that can be completed without two-factor authorizations, so new users can onboard quickly. The contract defines:
+
+- how a wallet is created
+- how time-based OTPs are validated
+- how transfers are executed and limited
+- where funds should go when the wallet is destroyed
+- which extra modules are activated, if any
+
+It also maintains basic states such as daily spending limits. Unlike SmartOTP and Enhanced Security Mode, operations do not begin with a "pending" state then transition into a "confirmed" state using a separate routine to validate an OTP Proof (which includes the correct OTP code). A small transfer (subject to limits) can be initiated (and completed within the same function call) by providing only a valid OTP Proof. 
+
+If the user needs to transfer an amount beyond the safe threshold (\$100 USD equivalent), or to increase daily spending limit beyond tier 1 (\$500 USD-equivalent), the user would be required to add guardians. If the user needs to increase daily spending limit beyond tier 2 (\$5000 USD-equivalent), the user would be advised to activate enhanced security mode. If the user declines to activate enhanced security mode, the daily spending limit would be capped at a tier 2.
+
+##### Guardians
+
+Guardians are other wallet accounts and users. They are wallet accounts designated by the user to protect the funds in the wallet. This includes offering one layer of security and authorizing legitimate transactions, alert the user and defer operations when the Guardian notices suspicious activities, and help a forgetful user recover their funds after they lose access to their own account.
+
+The Guardian contract defines how guardians are added, removed, and validated. The contract also defines how Guardians may:
+
+- initiate a recovery operation and drain funds to the last resort account
+- authorize activation of Enhanced Security Mode
+- (Enhanced Security Mode) serve as one or more authorization factors to ease the limits of transfer operations 
+- (Enhanced Security Mode) confirm to deactivate Enhanced Security Mode
+
+The only state the contract maintains is the list of addresses for the guardians.
+
+##### Enhanced Security Mode
+
+Enhanced Security Mode provides two more factors of authorizations: (1) private-key based authorization, and (2) counter-based OTP. In Enhanced Security Mode, operations (such as transfer) remain pending until they are confirmed by one or two factors of authorization, or abandoned (expired). The contract maintains the states of pending operations. 
+
+Enhanced Security Mode must be activated if the user wants to increase the daily spending limit beyond the first two tiers (\$5000). Otherwise, enhanced security mode is optional. Enhanced Security Mode can be activated at any time by the user. If the user already has at least one guardian, activating Enhanced Security Mode would require both a guardian's signature and the correct OTP Proof. 
+
+- An operation to increase daily spending limit to \$25000 USD-equivalent would require confirmation from at least one factor. 
+- An operation to remove spending limit for the next 24 hours would require confirmation from at least two factors.
+- An operation to transfer over $5000 USD-equivalent would require confirmation from at least one factor
+- An operation to transfer over $25000 USD-equivalent would require confirmation from at least two factors
+
+Once activated, enhanced security mode can only be deactivated by one of the following methods:
+(1) Confirmations from all guardians, plus at least one factor of authorization activated by the user in Enhanced Security Mode.
+(2) All factors of authorization, activated by the user in Enhanced Security Mode. If the user has a guardian, at least confirmation from one guardian.
+
+###### Private-Key Based Authorization
+
+Private-Key Based Authorization behaves similar to the original design in SmartOTP but with one major difference. In SmartOTP, operations must be initiated by providing a signature based on wallet contract owner's private key, then later confirmed using an OTP and associated proof provided by the wallet client. In their design, the signature is obtained using a hardware wallet (that possesses the private key), which is very unlikely to be tampered with.
+ 
+Here, we use the signature to confirm operations, rather than using it to initiate an operation and enforcing the rule that all operations must be originated using such signature as in SmartOTP. There are several reasons for this change: 
+
+1. In our design, normally operations (such as transfer) are initiated by the Client using only OTP Proof. Changing the flow would confuse the user.
+2. The change does not make the wallet less secure. The transaction is still protected by at least two factors.
+3. The original design assumes every operation is to be confirmed by two factors. This is not the case in our design.
+
+In our use case, the private-key carrier (and the signer) does not need to be a hardware wallet, and the signature does not need to be transmitted by the client. Any program that has the ability to store the private key securely, sign a transaction given the transaction's parameters, and the ability to send a message to the smart contract wallet, may transmit the signature and confirm the pending operation. To enhance security, it would be best for the program to be on a separate device than the client, so they would not be compromised at the same time. For example, if the client is running as a browser extension on a desktop computer, the private-key carrying program can be a simple mobile private-key based wallet, or a browser/desktop wallet on a different laptop computer.
+
+The contract in Enhanced Security Mode provides a function that allows the user to activate Private-Key Based Authorization by providing the public key of the signer, the usual OTP Proof that would be required for transferring funds. In practice, this would be a short string that can be easily transmitted between devices using a QR code, or by simply copying and pasting. After obtaining the public key, the client can simply call the function with the required information. If counter-based OTP is already activated, the client would also need to provide the OTP Proof required for counter-based OTP to call the activation function, in addition to the above.
+
+###### Counter-based OTP Authorization
+
+Counter-based OTP Authorization requires operations to be confirmed by providing an extra OTP Proof, computed based on a group of 3 counter-based OTP codes<sup>[11](#f11)</sup>. During construction, a different OTP Seed is generated, and the configuration QR-code provided to Google Authenticator is set to counter-based. The construction of the OTP Merkle Tree is same as the time-based OTP counterpart as introduced above, except the OTP hashes are computed in groups of consecutive tuples of three OTPs. Since the user may refresh and skip arbitrary number of OTPs prior to taking a consecutive tuple of three OTPs, we must account for all possible offsets so we can align the tuples in the leaves of OTP Merkle Tree with the tuple the users provide at any given time. This means we must compute 3 OTP Merkle Trees, skipping the first 0, 1, 2 OTPs generated respectivefully, before grouping the OTPs into tuples of three, and hash the tuples and use them as leaves. 
+
+The construction of the OTP Proof is identical to the process of computing OTP Proof with time-based OTP, except 3 consecutive OTPs are taken and concatenated before it is hashed and used to construct the proof. We may use the hash to find which OTP Merkle Tree the tuple corresponds to and to resynchronize the counter, by simply looking ahead (for a large but finite window size) using the list of the leaves for each OTP Merkle Tree, and stop at the first match. 
+
+Similar to Private-Key Based Authorization, The contract in Enhanced Security Mode provides a function for the user to activate Counter-based OTP Authorization. The function requires the client to provide the root hashes for all 3 OTP Merkle Trees. During OTP validation, the client needs to provide not only the 3-OTP tuple, but also an updated counter and an integer valuing indicating which of the 3 OTP Merkle Trees are used. 
+
+<a name="f11">[11]</a>: This represents 60-bit security, since each OTP 6-digit code provides 20-bit of security. On Stackoverflow, an answer to the question ["How reassuring is 64-bit (in)security?"](https://crypto.stackexchange.com/questions/63536/how-reassuring-is-64-bit-insecurity) provides an analysis for the cost to brute-force the pre-image of the hash using generic hardware. An attack is possible by first compromising the client to obtain the OTP Merkle Trees, then finding a hashed value in the leaves that is sufficiently ahead of the current counter, then computing the 3-OTP tuple by brute-force. However, such attack is unlikely to be worth the effort and the cost. We may also adjust the number of consecutive OTPs from 3 to 4 or 5 for users who require extra security protection. We may also provide 5-OTP as a separate factor of authorization.
 
 ### Operations
 
-#### Creating Wallet
+#### Basic Operations
 
-#### Transfer Funds
+##### Creating Wallet
 
-##### Small Transfer
+##### Transfer Funds
 
-##### Large Transfer
+###### Within Safe Threshold (<=\$100)
 
-#### Guardian
+###### Beyond Safe Threshold
 
-##### Add
+##### Increase Daily Limit
 
-##### Remove
+###### Tier 1
 
-#### Drain Funds
+###### Tier 2
+
+###### Above Tier 2
+
+##### Drain Funds to Last Resort Address
+
+#### Guardian Operations
+
+##### Add Guardian
+
+##### Remove Guardian
+
+##### Initiate Recovery
+
+##### Authorizae Activation of Enhanced Security Mode
+
+##### Confirm to Deactivate Enhanced Security Mode
+
+#### Enhanced Security Mode Operations
+
+##### Private-Key Based Authorization
+
+###### Activate
+
+###### Confirm
+
+##### Counter-based OTP Authorization
+
+###### Activate
+
+###### Confirm
+
+##### Deactivate Enhanced Security Mode
 
 #### (TODO) Social Authentication
 
-### Security
+## Security Analysis
 
-### Open Problems
+## Open Problems
