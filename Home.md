@@ -60,9 +60,6 @@ Features:
   - **Guardians**: Invite others to guard your wallet: establish identities, recover accounts, authorize sensitive transactions  
   - **Multi-factor authentication**: Authorize sensitive operations (e.g., sending $100000, destroy wallet, adding/removing identities) using multiple mechanisms together (e.g., Twitter + Google Authenticator code + Guardian)
 
-
-[One Pager](http://harmony.one/1wallet) | [Roadmap](https://docs.google.com/document/d/1Ojyjm1MDT3CPHCOw36pCUQTSyRVdTI8XnEOb0m1VZkk/edit#heading=h.b6hs847sk2vn) | [Discussions](https://docs.google.com/document/d/1Ojyjm1MDT3CPHCOw36pCUQTSyRVdTI8XnEOb0m1VZkk/edit#heading=h.sbj5y85h1hg8)
-
 ONE Wallet runs on Harmony network, a fast blockchain based on proof-of-stakes consensus. It is compatible with apps that run on Ethereum, but substantially outperforms Ethereum in many ways (most significantly, fees and consensus time). 
 
 ## Technical Background
