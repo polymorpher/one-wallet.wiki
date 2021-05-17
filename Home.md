@@ -303,55 +303,7 @@ Similar to Private-Key Based Authorization, The contract in Enhanced Security Mo
 
 ### Operations
 
-#### Basic Operations
-
-##### Creating Wallet
-
-##### Transfer Funds
-
-###### Within Safe Threshold (<=\$100)
-
-###### Beyond Safe Threshold
-
-##### Increase Daily Limit
-
-###### Tier 1
-
-###### Tier 2
-
-###### Above Tier 2
-
-##### Drain Funds to Last Resort Address
-
-#### Guardian Operations
-
-##### Add Guardian
-
-##### Remove Guardian
-
-##### Initiate Recovery
-
-##### Authorizae Activation of Enhanced Security Mode
-
-##### Confirm to Deactivate Enhanced Security Mode
-
-#### Enhanced Security Mode Operations
-
-##### Private-Key Based Authorization
-
-###### Activate
-
-###### Confirm
-
-##### Counter-based OTP Authorization
-
-###### Activate
-
-###### Confirm
-
-##### Deactivate Enhanced Security Mode
-
-#### (TODO) Social Identities
+See [Smart Contract References](/Smart-Contract-References)
 
 ## Security Analysis
 
