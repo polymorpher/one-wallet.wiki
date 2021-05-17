@@ -35,35 +35,10 @@
     * [Smart Contract](#smart-contract)
       * [Basic Wallet](#basic-wallet)
       * [Guardians](#guardians)
-      * [Enhanced Security Mode](#enhanced-security-mode-1)
-        * [Private\-Key Based Authorization](#private-key-based-authorization)
-        * [Counter\-based OTP Authorization](#counter-based-otp-authorization)
+      * [Composable Authentication](#composable-authentication)
+        * [Authentication with Private Key](#authentication-with-private-key)
+        * [Authentication with HOTP](#authentication-with-hotp)
   * [Operations](#operations)
-    * [Basic Operations](#basic-operations)
-      * [Creating Wallet](#creating-wallet)
-      * [Transfer Funds](#transfer-funds)
-        * [Within Safe Threshold (&lt;=$100)](#within-safe-threshold-100)
-        * [Beyond Safe Threshold](#beyond-safe-threshold)
-      * [Increase Daily Limit](#increase-daily-limit)
-        * [Tier 1](#tier-1)
-        * [Tier 2](#tier-2)
-        * [Above Tier 2](#above-tier-2)
-      * [Drain Funds to Last Resort Address](#drain-funds-to-last-resort-address)
-    * [Guardian Operations](#guardian-operations)
-      * [Add Guardian](#add-guardian)
-      * [Remove Guardian](#remove-guardian)
-      * [Initiate Recovery](#initiate-recovery)
-      * [Authorizae Activation of Enhanced Security Mode](#authorizae-activation-of-enhanced-security-mode)
-      * [Confirm to Deactivate Enhanced Security Mode](#confirm-to-deactivate-enhanced-security-mode)
-    * [Enhanced Security Mode Operations](#enhanced-security-mode-operations)
-      * [Private\-Key Based Authorization](#private-key-based-authorization-1)
-        * [Activate](#activate)
-        * [Confirm](#confirm)
-      * [Counter\-based OTP Authorization](#counter-based-otp-authorization-1)
-        * [Activate](#activate-1)
-        * [Confirm](#confirm-1)
-      * [Deactivate Enhanced Security Mode](#deactivate-enhanced-security-mode)
-    * [(TODO) Social Authentication](#todo-social-authentication)
 * [Security Analysis](#security-analysis)
 * [Open Problems](#open-problems)
 
@@ -339,4 +314,8 @@ See [Smart Contract References](https://github.com/polymorpher/one-wallet/wiki/S
 
 ## Security Analysis
 
+TODO
+
 ## Open Problems
+
+TODO
