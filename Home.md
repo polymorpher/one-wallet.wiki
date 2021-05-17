@@ -219,7 +219,7 @@ The counter-based OTPs used in Enhanced Security Mode are generated only by requ
 
 #### Smart Contract
 
-The Smart Contract (written in Solidity) defines the operations of the wallet described in the sections below. After the smart contract is deployed by owner's account, an ONE Wallet belonging to the user is created with a zero balance. The wallet can be funded by transferring funds to the deployed smart contract's address. The security parameters of the wallet are provided as part of the constructor of the smart contract at the time it is deployed. The security parameters includes but are not limited to: (1) the expected root hash(es) of the OTP Merkle Tree(s) and lifespan of the OTPs; (2) the daily spending limit(s); (3) the last-resort address which the funds should be drained to, in case of an account recovery; (4) whether enhanced security modes should be activated.
+The Smart Contract (written in Solidity) defines the operations of the wallet described in the sections below. After the smart contract is deployed by owner's account, an ONE Wallet belonging to the user is created with a zero balance. The wallet can be funded by transferring funds to the deployed smart contract's address. The security parameters of the wallet are provided as part of the constructor of the smart contract at the time it is deployed. The security parameters includes but are not limited to: (1) the expected root hash(es) of the OTP Merkle Tree(s) and lifespan of the OTPs; (2) the daily spending limit(s); (3) the last-resort address which the funds should be drained to, in case of an account recovery; (4) whether Composable Authentication should be activated.
 
 The Smart Contracts are organized by modules: 
 
@@ -227,27 +227,39 @@ The Smart Contracts are organized by modules:
 	- Daily Spending Limit
 	- Drain to Last Resort Account
 - Guardians
-- Enhanced Security Mode
-	- Private-key based authorization
-	- Counter-based OTP 
-	- Deferred execution
+- Composable Authentication
+	- With Private Key
+	- With Counter-Based OTP (HOTP)
 - (Coming soon) Social Identities
 	- Twitter
 	- Telegram
 
 ##### Basic Wallet
 
-The Basic Wallet contract aims for simplicity. It provides the most basic, everday wallet operations that can be completed without two-factor authorizations, so new users can onboard quickly. The contract defines:
+The Basic Wallet contract aims for simplicity, so new users can onboard quickly. It provides implementations to complete everday wallet operations with the least amount of frication. As such, operations defined in the Basic Wallet do not require two-factor authentications unless they exceed some limits set by the user, such as daily spending limit and per-transaction transfer limit. In absence of user-defined limits, a set of default limits are applied. 
 
-- how a wallet is created
-- how time-based OTPs are validated
-- how transfers are executed and limited
-- where funds should go when the wallet is destroyed
-- which extra modules are activated, if any
+The Basic Wallet contract defines:
 
-It also maintains basic states such as daily spending limits. Unlike SmartOTP and Enhanced Security Mode, operations do not begin with a "pending" state then transition into a "confirmed" state using a separate routine to validate an OTP Proof (which includes the correct OTP code). A small transfer (subject to limits) can be initiated (and completed within the same function call) by providing only a valid OTP Proof. 
+- Mechanisms for creating a wallet and default parameters
+- Functions for validating OTP codes given an OTP Proof
+- Process of initiating and completing an operation given a time-based OTP code and its OTP Proof
+- Constraints and execution steps for transfering funds
+- Fund recovery and wallet destruction processes
 
-If the user needs to transfer an amount beyond the safe threshold (\$100 USD equivalent), or to increase daily spending limit beyond tier 1 (\$500 USD-equivalent), the user would be required to add guardians. If the user needs to increase daily spending limit beyond tier 2 (\$5000 USD-equivalent), the user would be advised to activate enhanced security mode. If the user declines to activate enhanced security mode, the daily spending limit would be capped at a tier 2.
+The Basic Wallet maintains the states of:
+
+- Daily spending limits
+- Activation statuses of Guardian and Composable Authentication modules
+
+Unlike SmartOTP, operations (under limits) on the Basic Wallet do not start with a "pending" state, before they transition into a "confirmed" state by separate routines that validate OTP Proofs (including OTP codes). Transfers are subject to a small daily spending limit until the user has at least one guardian, at which time the daily spending limit would be lifted to a medium-sized value. Larger daily spending limits require the activation of Composable Authentication.
+
+A transfer can be initiated and completed within the same function call by providing only a valid OTP Proof, unless the total amount transferred within the last 24 hours exceeds the aforementioned medium-sized value. In the later case, the transfer would be processed by Composable Authentication module, where operations would begin with a "pending" state, and confirmed only when a required level of authentications is met. 
+
+The daily spending limits and transfer limits for "small", "medium" and "larger" sizes are defined by the user at the time when the wallet is created. By default, the limits are set to the following. All USD amounts are converted to equivalent number of ONE computed at the Client by using 24h average exchange rate of ONE-USDT on Binance.
+
+- Small daily spending limit: \$500 USD
+- Medium daily spending limit: \$5000 USD
+- Larger daily spending limit: above \$5000 USD
 
 ##### Guardians
 
@@ -256,54 +268,74 @@ Guardians are other wallet accounts and users. They are wallet accounts designat
 The Guardian contract defines how guardians are added, removed, and validated. The contract also defines how Guardians may:
 
 - initiate a recovery operation and drain funds to the last resort account
-- authorize activation of Enhanced Security Mode
-- (Enhanced Security Mode) serve as one or more authorization factors to ease the limits of transfer operations 
-- (Enhanced Security Mode) confirm to deactivate Enhanced Security Mode
+- authorize activation of Composable Authentication
+- (Composable Authentication) serve as one authentication factor to increase spending limits
+- (Composable Authentication) confirm to deactivate Composable Authentication
 
 The only state the contract maintains is the list of addresses for the guardians.
 
-##### Enhanced Security Mode
+##### Composable Authentication
 
-Enhanced Security Mode provides two more factors of authorizations: (1) private-key based authorization, and (2) counter-based OTP. In Enhanced Security Mode, operations (such as transfer) remain pending until they are confirmed by one or two factors of authorization, or abandoned (expired). The contract maintains the states of pending operations. 
+Composable Authentication provides more authentication factors that can be composed together. This allows sensitive operations to set different number of factors required to confirm the operation, thus achieving different levels of security protection. 
 
-Enhanced Security Mode must be activated if the user wants to increase the daily spending limit beyond the first two tiers (\$5000). Otherwise, enhanced security mode is optional. Enhanced Security Mode can be activated at any time by the user. If the user already has at least one guardian, activating Enhanced Security Mode would require both a guardian's signature and the correct OTP Proof. 
+At this time, Composable Authentication contracts provide two additional authenticaation factors: (1) private key, and (2) counter-based OTP (HOTP). In Composable Authentication contracts, operations (such as transfer) remain pending until they are confirmed by one or two factors of authorization, or abandoned (expired). The contract maintains the states of pending operations, and the activation statuses for each authentication factor. 
 
-- An operation to increase daily spending limit to \$25000 USD-equivalent would require confirmation from at least one factor. 
-- An operation to remove spending limit for the next 24 hours would require confirmation from at least two factors.
-- An operation to transfer over $5000 USD-equivalent would require confirmation from at least one factor
-- An operation to transfer over $25000 USD-equivalent would require confirmation from at least two factors
+Composable Authentication must be activated if the user wants to increase the daily spending limit to a larger amount (above \$5000, by default). Otherwise, Composable Authentication is completely optional. Composable Authentication can be activated at any time by the user. If the user already has at least one guardian, activating Composable Authentication would require both a guardian's confirmation and the correct OTP Proof. 
 
 Once activated, enhanced security mode can only be deactivated by one of the following methods:
 (1) Confirmations from all guardians, plus at least one factor of authorization activated by the user in Enhanced Security Mode.
 (2) All factors of authorization, activated by the user in Enhanced Security Mode. If the user has a guardian, at least confirmation from one guardian.
 
-###### Private-Key Based Authorization
+The daily spending limit may be further increased using Composable Authentication to "Large" or "No Limit" (for 24 hours).
 
-Private-Key Based Authorization behaves similar to the original design in SmartOTP but with one major difference. In SmartOTP, operations must be initiated by providing a signature based on wallet contract owner's private key, then later confirmed using an OTP and associated proof provided by the wallet client. In their design, the signature is obtained using a hardware wallet (that possesses the private key), which is very unlikely to be tampered with.
+- Large daily spending limit \$25000 USD: requires confirmation from at least one factor using Composable Authentication. 
+- No limit for 24 hours: requires confirmation from either:
+	- Two factors using Composable Authentication, or
+	- One factor using Composable Authentication, and one confirmation using Guardian
+
+The daily spending limit can also be decreased down to "Large" (\$25000), "Medium" (\$5000), "Small" (\$500), or "Zero" (\$0), using confirmation from at least one factor using Composable Authentication, or confirmation from a Guardian.
+
+In all above operations, standard time-based OTP Proof from Basic Wallet is still required to initiate the operations. The confirmation required by Composable Authentication may only confirm operations already initiated, but not to initiate new operations. 
+
+
+###### Authentication with Private Key
+
+Authentication with Private Key behaves similar to the use of private keys in SmartOTP, but with a few differences. 
+
+In SmartOTP, an operation must be initiated by providing a signature for the transaction, signed using owner account's private key. The operation is held on the smart contract as pending, until it is later confirmed by the client using an OTP Proof. In SmartOTP's design, the signature is produced by a hardware wallet (which possesses the private key). The hardware wallet is assumed to secure.
  
-Here, we use the signature to confirm operations, rather than using it to initiate an operation and enforcing the rule that all operations must be originated using such signature as in SmartOTP. There are several reasons for this change: 
+Here, we do not use the signature to initiate an operation. The signature is used confirm an operation that is already pending (and initiated using an OTP Proof). SmartOTP enforces a rule that all operations must be initiated using the correct signature. Here, we do not enforce the rule. Any address on the network can initiate an operation on the wallet, using the correct OTP Proof. 
 
-1. In our design, normally operations (such as transfer) are initiated by the Client using only OTP Proof. Changing the flow would confuse the user.
-2. The change does not make the wallet less secure. The transaction is still protected by at least two factors.
-3. The original design assumes every operation is to be confirmed by two factors. This is not the case in our design.
+There are several reasons for this change: 
 
-In our use case, the private-key carrier (and the signer) does not need to be a hardware wallet, and the signature does not need to be transmitted by the client. Any program that has the ability to store the private key securely, sign a transaction given the transaction's parameters, and the ability to send a message to the smart contract wallet, may transmit the signature and confirm the pending operation. To enhance security, it would be best for the program to be on a separate device than the client, so they would not be compromised at the same time. For example, if the client is running as a browser extension on a desktop computer, the private-key carrying program can be a simple mobile private-key based wallet, or a browser/desktop wallet on a different laptop computer.
+1. We aim for high usability. Only a subset of operations require higher security protection, thus two-factor (or more) authentication. The majority of operations are initiated by the Client using only OTP Proof. It would confuse the user to require a small subset of operations to be initiated by private key signatures.
+2. This change does not make the wallet less secure as long as the device holding the private key is different from the device running the Client. The transaction is still protected by at least two factors. If the Client is compromised, the attacker may initiate transactions but not to confirm them. If the private key is compromised, the attacker cannot do anything because no operation can be initiated using the private key.
 
-The contract in Enhanced Security Mode provides a function that allows the user to activate Private-Key Based Authorization by providing the public key of the signer, the usual OTP Proof that would be required for transferring funds. In practice, this would be a short string that can be easily transmitted between devices using a QR code, or by simply copying and pasting. After obtaining the public key, the client can simply call the function with the required information. If counter-based OTP is already activated, the client would also need to provide the OTP Proof required for counter-based OTP to call the activation function, in addition to the above.
+To elaborate, in our use case the device holding the private key does not need to be a hardware wallet, and the signature does not need to be transmitted by the client. Any program may transmit the signature and confirm the pending operation, as long as (a) it has the ability to store the private key securely; (b) it has the ability to sign a transaction given the transaction's parameters; (c) it has the ability to send a message to the smart contract wallet on Harmony network via RPC calls. As discussed above in (2), it would be best for the program to be on a separate device than the client, so they would not be compromised at the same time. For example, if the client is running as a browser extension on a desktop computer, the device holding the private key can be a simple mobile private-key based wallet, or a browser/desktop wallet on a different laptop computer.
 
-###### Counter-based OTP Authorization
+Authentication with Private Key can be activated in Composable Authentication contract, using a function that takes parameters of (1) the public key of the signer, and (2) the usual OTP Proof to initiate operations, and (3) The OTP Proof for Authentication with HOTP, if it is already activated. 
 
-Counter-based OTP Authorization requires operations to be confirmed by providing an extra OTP Proof, computed based on a group of 3 counter-based OTP codes<sup>[11](#f11)</sup>. During construction, a different OTP Seed is generated, and the configuration QR-code provided to Google Authenticator is set to counter-based. The construction of the OTP Merkle Tree is same as the time-based OTP counterpart as introduced above, except the OTP hashes are computed in groups of consecutive tuples of three OTPs. Since the user may refresh and skip arbitrary number of OTPs prior to taking a consecutive tuple of three OTPs, we must account for all possible offsets so we can align the tuples in the leaves of OTP Merkle Tree with the tuple the users provide at any given time. This means we must compute 3 OTP Merkle Trees, skipping the first 0, 1, 2 OTPs generated respectivefully, before grouping the OTPs into tuples of three, and hash the tuples and use them as leaves. 
+In practice, the public key can be transmitted between devices using a QR code, or by simply copying and pasting. After obtaining the public key, the client can call the function in the Composable Authentication contract with the required parameters. 
 
-The construction of the OTP Proof is identical to the process of computing OTP Proof with time-based OTP, except 3 consecutive OTPs are taken and concatenated before it is hashed and used to construct the proof. We may use the hash to find which OTP Merkle Tree the tuple corresponds to and to resynchronize the counter, by simply looking ahead (for a large but finite window size) using the list of the leaves for each OTP Merkle Tree, and stop at the first match. 
+###### Authentication with HOTP 
 
-Similar to Private-Key Based Authorization, The contract in Enhanced Security Mode provides a function for the user to activate Counter-based OTP Authorization. The function requires the client to provide the root hashes for all 3 OTP Merkle Trees. During OTP validation, the client needs to provide not only the 3-OTP tuple, but also an updated counter and an integer valuing indicating which of the 3 OTP Merkle Trees are used. 
+Authentication with HOTP (i.e. counter-based OTP) allows operations to be confirmed by providing an extra OTP Proof. It behaves similar to standard time-based OTP as described in preceding sections and the SmartOTP paper. The difference here is the OTP Proof and OTP Merkle Trees are computed using a tuple of 3 counter-based OTP codes<sup>[11](#f11)</sup> concatenated together. 
+
+During activation, a new OTP Seed is generated. The user is provided with a configuration QR-code for counter-based OTP, which the user must scan to add to Google Authenticator as a separate entry to the time-based OTP. The construction of the OTP Merkle Tree is same as the process in time-based OTP, except the OTP hashes are computed using tuples of 3 consecutive OTPs concatenated together. 
+
+In counter-based OTP mode, Google Authenticator allows the user to refresh and skip an arbitrary number of OTPs. Therefore, when the user provides a tuple of 3 consecutive OTPs, there may be an offset of 0, 1, or 2 depending on how many they skipped. Since the number of skips is unknown to us and not tracked by Google Authenticator, we must account for all possible offsets. To do this, we must compute 3 OTP Merkle Trees, skipping the first 0, 1, 2 OTPs generated respectivefully, before grouping the OTPs into tuples of three, and hash the tuples and use them as leaves. This allows us to search in the list of leaves from each tree, to find which one aligns with the tuple provided by the user. To achieve this, we construct the OTP Proof in a manner identical to the process of computing OTP Proof with time-based OTP, except 3 consecutive OTPs are taken and concatenated before it is hashed and used to construct the proof. We may use the hash to find which OTP Merkle Tree the tuple corresponds to and to resynchronize the counter, by simply looking ahead (for a large but finite window size) using the list of the leaves for each OTP Merkle Tree, and stop at the first match. 
+
+Authentication with HOTP can be activated in Composable Authentication contract using a function requires parameters of (1) the root hashes for all 3 OTP Merkle Trees (computed by the client<sup>[12](#f12)</sup>), and (2) the usual time-based OTP Proof to initiate operations. 
+
+Operations can be confirmed using Authentication with HOTP by providing the OTP Proof computed by the client (based on 3-OTP tuple provided by the user), an updated counter-value to resynchronize the counters (to account for number of OTPs skipped by the user) and an integer value indicating which of the 3 OTP Merkle Trees are used. 
 
 <a name="f11">[11]</a>: This represents 60-bit security, since each OTP 6-digit code provides 20-bit of security. On Stackoverflow, an answer to the question ["How reassuring is 64-bit (in)security?"](https://crypto.stackexchange.com/questions/63536/how-reassuring-is-64-bit-insecurity) provides an analysis for the cost to brute-force the pre-image of the hash using generic hardware. An attack is possible by first compromising the client to obtain the OTP Merkle Trees, then finding a hashed value in the leaves that is sufficiently ahead of the current counter, then computing the 3-OTP tuple by brute-force. However, such attack is unlikely to be worth the effort and the cost. We may also adjust the number of consecutive OTPs from 3 to 4 or 5 for users who require extra security protection. We may also provide 5-OTP as a separate factor of authorization.
 
+<a name="f12">[12]</a>: If we use the same client which computes the time-based OTP Proof and the client is compromised, technically the attacker may intercept the OTP codes and front-run any operation. For extra security, we may advise the user to use a client on another device to complete Authentication with HOTP. In practice, it may be cumbersome and it might be the case that only a small portion of users may elect to do that.
+
 ### Operations
 
-See [Smart Contract References](/Smart-Contract-References)
+See [Smart Contract References](https://github.com/polymorpher/one-wallet/wiki/Smart-Contract-Refnereces)
 
 ## Security Analysis
 
