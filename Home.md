@@ -231,7 +231,14 @@ The daily spending limits and transfer limits for "small", "medium" and "larger"
 
 - Small daily spending limit: \$500 USD
 - Medium daily spending limit: \$5000 USD
-- Larger daily spending limit: above \$5000 USD
+- Larger daily spending limit: \$25000 USD (or anything above \$5000 USD)
+
+###### Two-stage transaction
+
+Even though we want to simplify the mechanisms for Basic Wallet as much as possible, it still needs to ensure a basic level of security, and provides protections against common attack patterns (e.g. front-running). For example, in a fund transfer operation, we cannot allow an attacker to simply copy whatever is sent to the blockchain, modify some parameters (e.g. recipient, amount), then dispatch his transaction at a higher gas cost to get their own transaction executed first (displacement attack). Even with composable security enabled, we cannot allow the attacker to insert their own operation which may get inadvertently confirmed by an unwary user (insertion attack). We should also provide compelling disincentives so it would make suppression attacks (or any attack that may delay the user's normal operations) costly and impractical.  
+
+For this reason, we use a commit-reveal mechanism to achieve the security requirement. The Client performs an operation with the Smart Contract in two stages. During the first stage, the Client commits an operation by sending the hash of the operation itself, concatenated with the parameters and the OTP Proof. The smart contract then stores this hash in a dictionary and timestamp of this operation. During the second stage, the Client reveals the operation by sending the details of the operation, the parameters, and the OTP Proof without hasing. The smart contract may concatenate these arguments, hash them, and look up in its state on whether there exists a committed operation that matches the hash. If there is a match, the smart contract may execute the operation (or put it in "pending" state if Composable Security is activated), provided that the timestamp is not too old (e.g. more than 120 seconds), and the OTP matches the timestamp, root hash, and the OTP Proof. In practice, the Client should refrain from revealing the details (the second stage) until the OTP expires for its 30-second time window. Otherwise, an attacker could perform an intricate attack by starving the Client's revealing operation (by stuffing the block with garbage operations), manufacturing its own commit operation using the details revealed by the Client, gets its manufacured operation executed first (by paying much higher gas), then manufacture its own revealing operation at a high gas cost before the Client's revealing operation gets executed.
+
 
 ##### Guardians
 
