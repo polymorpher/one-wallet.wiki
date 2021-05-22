@@ -1,4 +1,4 @@
-**DRAFT v0.1.1** | 2020-05-22
+**DRAFT v0.1.2** | 2020-05-22
 
 [1-Page Project Summary](http://harmony.one/1wallet) 
 
@@ -13,12 +13,15 @@
 
 * [Overview](#overview)
 * [Technical Background](#technical-background)
-  * [Challenges with Two\-factor Authentication (2FA) on Blockchain](#challenges-with-two-factor-authentication-2fa-on-blockchain)
+  * [Two\-factor Authentication on Blockchain](#two-factor-authentication-on-blockchain)
   * [SmartOTP](#smartotp)
-    * [Key issues for adoption](#key-issues-for-adoption)
+    * [Key issues](#key-issues)
     * [Notations](#notations)
     * [Assumptions](#assumptions)
     * [Security](#security)
+  * [Differences in ONE Wallet](#differences-in-one-wallet)
+    * [Compared to Password Authentication](#compared-to-password-authentication)
+    * [Compared to Private Key Authentication](#compared-to-private-key-authentication)
 * [ONE Wallet Technical Design](#one-wallet-technical-design)
   * [Context](#context)
   * [Components](#components)
@@ -34,6 +37,7 @@
       * [OTP](#otp-1)
     * [Smart Contract](#smart-contract)
       * [Basic Wallet](#basic-wallet)
+        * [Two\-stage transaction](#two-stage-transaction)
       * [Guardians](#guardians)
       * [Composable Authentication](#composable-authentication-1)
         * [Authentication with Private Key](#authentication-with-private-key)
