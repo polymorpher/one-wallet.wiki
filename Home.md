@@ -1,4 +1,4 @@
-**DRAFT v0.0.10** | 2020-05-16
+**DRAFT v0.0.11** | 2020-05-21
 
 [1-Page Project Summary](http://harmony.one/1wallet) 
 
