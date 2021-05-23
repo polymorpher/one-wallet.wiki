@@ -1,4 +1,4 @@
-Last Updated on 2020-05-23 (draft v0.1.3)
+Last Updated on 2020-05-23 (draft v0.1.4)
 
 [1-Page Project Summary](http://harmony.one/1wallet) 
 
@@ -9,7 +9,13 @@ Last Updated on 2020-05-23 (draft v0.1.3)
 
 ## Table of Contents
 
-* [Overview](#overview)
+* [Security Goals](#security-goals)
+  * [Social (people)](#social-people)
+  * [Smart (code)](#smart-code)
+  * [Hard (math)](#hard-math)
+* [Product Overview](#product-overview)
+  * [Product Features](#product-features)
+  * [Security Features](#security-features)
 * [Technical Background](#technical-background)
   * [Two\-factor Authentication on Blockchain](#two-factor-authentication-on-blockchain)
   * [SmartOTP](#smartotp)
