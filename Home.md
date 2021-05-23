@@ -69,7 +69,7 @@ ONE Wallet is a non-custodial crypto wallet optimized for everyday use cases. It
 
 ONE Wallet is one of the first non-custodial wallets to support Google authenticator, social recovery, and multi-layer authentication. The wallet will support major cryptocurrencies such as ETH, ONE, BSC, BTC, ATOM, and others. By design, the wallet requires two-factor authentications for sensitive operations. The funds in the wallet remain safe even if hackers gained control of a single device (e.g., wallet client on a computer). If the user loses their passwords or private keys, the wallet provides multiple mechanisms for fund recovery.
 
-#### Product Features
+### Product Features
 
 - **Smart-contract wallet**: open-source, transparent, entirely controlled by the user, using algorithms audited by the community.
 - **One-time passwords**: authorizes transactions using a one-time password that is effective only for 30 seconds and stays safe against prying eyes and security cameras.
