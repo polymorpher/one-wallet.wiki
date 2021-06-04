@@ -6,6 +6,8 @@ Last Updated on 2020-05-23 (draft v0.1.4)
 
 [Harmony's Wallet Strategy](https://twitter.com/stse/status/1390810619834638336)
 
+[Dionysis Zindros's Research on Keyless Wallets](https://twitter.com/dionyziz/status/1400005462028914690)
+
 
 ## Table of Contents
 
