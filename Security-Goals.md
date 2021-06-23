@@ -17,9 +17,12 @@ ONE Wallet is designed with these goals in mind for security:
 - **Air-Gapped**. Key-loggers and man-in-the-middle attacks are minimized. The full parameters of transactions are easy to verify and approve without cables or cameras.
 - **Verified**. Trusted are only open source and hardened cryptography. Formal verification, through logical frameworks, assures end-to-end security beyond tests and audits.
 
+
+# Tradeoffs
+
 There may be conflicts, tradeoffs or impracticality of the goals above. Here's our rule of thumb:
-1. Toward validating our innovation with 10k users (each with $100 assets), Harmony will first focus on these three goals: **sufficient, resilient and composable**. 
-1. Toward adopting our product with 1m users (each with $1k assets), Harmony will later differentiate with these three goals: **on-chain, self-sovereign and air-gapped**.
+1. Toward validating our innovation with 10k users (each with $100 assets), focus on these three goals: **sufficient, resilient and composable**. 
+1. Toward adopting our product with 1m users (each with $1k assets), differentiate with these three goals: **on-chain, self-sovereign and air-gapped**.
 
 
 # Reference
