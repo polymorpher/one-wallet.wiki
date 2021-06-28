@@ -1,4 +1,4 @@
-Last Updated on 2020-05-23 (draft v0.1.4)
+Last Updated on 2020-06-28 (draft v0.1.5)
 
 - [1-Page Project Summary](http://harmony.one/1wallet) 
 
@@ -9,6 +9,8 @@ Last Updated on 2020-05-23 (draft v0.1.4)
 - [Tweets on Updates and News](https://twitter.com/1wallet_)
 
 - [Research on Keyless Wallets](https://twitter.com/dionyziz/status/1400005462028914690)
+
+- [Protocol and Technical Specification](https://https://github.com/polymorpher/one-wallet/blob/43197c70e36cb58c2884c423c1e665feff232042/wiki/protocol.pdf)
 
 ## Table of Contents
 
