@@ -1,4 +1,4 @@
-Last Updated on 2021-06-28 (draft v0.1.5)
+Last Content Update on 2021-05-23 (draft v0.1.5)
 
 - [1-Page Project Summary](http://harmony.one/1wallet) 
 
