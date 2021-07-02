@@ -10,7 +10,7 @@ Last Content Update on 2021-05-23 (draft v0.1.5)
 
 - [Research on Keyless Wallets](https://twitter.com/dionyziz/status/1400005462028914690)
 
-- [Protocol and Technical Specification](https://https://github.com/polymorpher/one-wallet/blob/43197c70e36cb58c2884c423c1e665feff232042/wiki/protocol.pdf)
+- [Protocol and Technical Specification](https://github.com/polymorpher/one-wallet/blob/43197c70e36cb58c2884c423c1e665feff232042/wiki/protocol.pdf)
 
 ## Table of Contents
 
