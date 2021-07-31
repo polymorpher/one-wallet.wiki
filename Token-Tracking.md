@@ -1,4 +1,4 @@
-ONE Wallet tracks the wallet's ownership of tokens (EIP-20, 721, 1155) on the smart contract itself. This was first implemented in https://github.com/polymorpher/one-wallet/pull/52/files then subsequently moved to https://github.com/polymorpher/one-wallet/blob/7b8a94f22c171a20f3c980556b8a2e565fcebcf0/code/contracts/TokenTracker.sol as the main smart contract becomes too large.
+ONE Wallet tracks the wallet's ownership of tokens (EIP-20, 721, 1155) on the smart contract itself. This was first implemented in [#52](https://github.com/polymorpher/one-wallet/pull/52/files) then subsequently moved to [an independent file](https://github.com/polymorpher/one-wallet/blob/7b8a94f22c171a20f3c980556b8a2e565fcebcf0/code/contracts/TokenTracker.sol) as the main smart contract becomes too large.
 
 ### Background
 
