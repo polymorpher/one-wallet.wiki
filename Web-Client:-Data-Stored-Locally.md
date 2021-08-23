@@ -21,4 +21,6 @@ For example, the wallet creation component provides rich information about the m
 The address input component provides rich information about the `knownAddresses` object. See [/code/client/src/components/AddressInput.jsx#L162](https://github.com/polymorpher/one-wallet/blob/1ccc4efb5a94476a5adb4594bcbed9300ce0237a/code/client/src/components/AddressInput.jsx#L162)
 
 
+## Restoration
 
+All partial proofs and states can be regenerated using the Google Authenticator seed (represented as a QR code) and public information on the blockchain. Try it at [https://1wallet.crazy.one/restore](https://1wallet.crazy.one/restore), and see [/code/client/src/pages/Restore.jsx](https://github.com/polymorpher/one-wallet/blob/1ccc4efb5a94476a5adb4594bcbed9300ce0237a/code/client/src/pages/Restore.jsx) for more information.
