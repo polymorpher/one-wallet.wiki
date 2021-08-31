@@ -33,11 +33,17 @@ Allows the app to retrieve a 1wallet address owned by the user. Note that, this 
 
 Endpoint: `/connect`
 
-Request Parameters: None (only common parameters are used)
+#### Request Parameters
 
-Callback Parameters:
+None (only common parameters are used)
+
+#### Callback Parameters
 
 - `address`: the address of the wallet the user chooses to connect with
+
+#### Screenshots
+
+![](https://raw.githubusercontent.com/polymorpher/one-wallet/master/wiki/images/auth-connect.png)
 
 ### Payment Request
 
@@ -45,13 +51,36 @@ Allows the app to ask the user to send payment to a specific address. The app ma
 
 Endpoint: `/pay`
 
-Request Parameters:
+#### Request Parameters
 
 - `amount`: the amount requested, in wei or otherwise lowest divisible unit (if a payment using a token is requested). Example: `1000000000000000000` (=1.0 ONE)
 - `dest`: the address you want the user to make payment to.
 - `from`: (optional) the address of the user's wallet which the payment **must be** made from. If the user does not have this 1wallet address, the request cannot proceed (thus the user must reject the request). If this parameter is unspecified, the user would be allowed to pick any 1wallet address they own to complete the payment request.
 
 At this time, payment by token is not supported, but they will be added very soon. You will need to provide the token's contract address in the parameter `tokenContractAddress`. If the token is an NFT, you will also need to specify token ID in `tokenId` and token type (ERC721 or ERC1155) in `tokenType`.
+
+#### Callback Parameters
+
+- `txId`: the transaction id of the payment. The app should verify whether the transaction was successful and whether payment was received. Since a 1wallet does not revert unless the user provides invalid proof (authenticator codes and local partial proofs), you should check the internal calls of the transaction and determine whether the internal call that actually sends the funds was successful and indeed delivered the specified amount of funds to the destination address. Errors are emitted as events. The easiest way to ensure the transaction was successful is to check balances on the destination address.
+
+#### Screenshots
+
+##### Select wallet and pay
+
+![](https://raw.githubusercontent.com/polymorpher/one-wallet/master/wiki/images/auth-pay-any-wallet.png)
+
+##### Cannot find specified wallet
+
+![](https://raw.githubusercontent.com/polymorpher/one-wallet/master/wiki/images/auth-pay-bad-address.png)
+
+##### Pay from specific address
+
+![](https://raw.githubusercontent.com/polymorpher/one-wallet/master/wiki/images/auth-pay-specific-address.png)
+
+##### User authorizing payment with authenticator code
+
+![](https://raw.githubusercontent.com/polymorpher/one-wallet/master/wiki/images/auth-pay-specific-address-next.png)
+
 
 ### Signing Request
 
