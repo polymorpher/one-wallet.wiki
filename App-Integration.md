@@ -17,6 +17,7 @@ Unless otherwise specified, all APIs should have the base URL `https://1wallet.c
 
 - `caller`: URL encoded string (e.g. `Tip%20Jar`), the name of the app that made the request.
 - `callback`: Base64 encoded string, the callback URL which the user would be redirected back to, after they made a decision on whether to approve or reject the request. Example: `aHR0cHM6Ly9nb29nbGUuY29t` (decodes to `https://google.com`)
+- `network`: (optional) the network the app intends to use. Must be one of "harmony-mainnet" or "harmony-testnet". In local testing environment you may use "eth-ganache" as well, provided that a local relayer and web client are running with ganache enabled.
 
 For address-like parameters, hexidecimal checksum is expected (e.g. `0x37CCbeAa1d176f77227AEa39BE5888BF8768Bf85`) unless otherwise specified. Addresses in bech32 and hexidecimal lowercase formats are also supported, but are not advised.
 
