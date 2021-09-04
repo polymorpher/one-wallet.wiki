@@ -115,7 +115,7 @@ The function, parameters, and contract address will be shown to the user. The ap
 
 ##### User Authorizing Request
 
-![](https://raw.githubusercontent.com/polymorpher/one-wallet/master/wiki/images/call-details.png)
+![](https://raw.githubusercontent.com/polymorpher/one-wallet/master/wiki/images/call-confirm.png)
 
  
 ### Signing Request
@@ -143,4 +143,4 @@ Allows the app the ask the user to sign a message using their 1wallet. You may c
 
 ##### User Authorizing Request
 
-![](https://raw.githubusercontent.com/polymorpher/one-wallet/master/wiki/images/sign-details.png)
+![](https://raw.githubusercontent.com/polymorpher/one-wallet/master/wiki/images/sign-confirm.png)
