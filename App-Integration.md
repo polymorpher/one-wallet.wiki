@@ -82,7 +82,65 @@ At this time, payment by token is not supported, but they will be added very soo
 
 ![](https://raw.githubusercontent.com/polymorpher/one-wallet/master/wiki/images/auth-pay-specific-address-next.png)
 
+### Call Request
 
+Allows the app to ask the user to call a function at a specific contract address using their 1wallet, and optionally send payment to that contract (via the function, which must be payable in this case). The caller (i.e msg.sender) of that function will be the user's 1wallet address. 
+
+The function, parameters, and contract address will be shown to the user. The app may provide a human-readable comment to explain to the user what it is trying to do. 
+
+#### Request Parameters
+
+- `calldata`: a base64 encoded stringified JSON object describing the calldata<sup>[1](#f1)</a></sup>. The JSON object has three fields:
+    - `method`: a string, corresponds to the function's signature, for example, `commit(bytes32,bytes32,bytes32)` is the signature for the smart contract function `function commit(bytes32 hash, bytes32 paramsHash, bytes32 verificationHash) external`;
+    - `parameters`: an array of name-value pairs correspond to the parameters of the called function. Using above example, the parameters could be `[{"name":"hash", "value":"0x1234..."},{"name":"paramsHash", "value":"0xffff..."},{"name":"verificationHash", "value":"0xffff..."}]`
+    - `comment`: (optional) a string, provides a human-readable explanation to show the user what you are asking for.
+- `dest`: the address of the contract you want to call.
+- `amount`: (optional) the amount you want the user to pay to the contract at the same time, in wei. Example: `1000000000000000000` (=1.0 ONE). If the amount is non-zero, the `method` on the `dest` contract must be payable, otherwise the call would be reverted by the `dest` contract, even though the 1wallet transaction itself would still be successful (while emitting a log indicating the `dest` contract reverted).  
+- `from`: (optional) the address of the user's 1wallet which the call **must be** made from. If the user does not have this 1wallet address, the request cannot proceed (thus the user must reject the request). If this parameter is unspecified, the user would be allowed to pick any 1wallet address they own to complete the payment request.
+
+<a name="f1">[1]</a> Here is an example of `calldata`: `eyJtZXRob2QiOiJyZW5ldyh1aW50MzIsYnl0ZXM0KSIsInBhcmFtZXRlcnMiOlt7Im5hbWUiOiJwZXJpb2QiLCJ2YWx1ZSI6MX0seyJuYW1lIjoic2lnbmF0dXJlIiwidmFsdWUiOiIweDEyMzQ1Njc4In1dLCJjb21tZW50IjoidGVzdGluZyJ9`
+
+
+#### Callback Parameters
+
+- `txId`: the transaction id of the call. The app should verify whether the call was successful and whether payment was received. 1wallet does not revert a transaction unless the user provides invalid proof. You should check the internal calls of the transaction, find the related external calls, and determine whether the calls are successful. Two types of events can be emitted from the call. See [code](https://github.com/polymorpher/one-wallet/blob/daa1c1fca2c63c11f2252c871752bfdeb052e72a/code/contracts/ONEWallet.sol#L513) for more information: 
+    - `event ExternalCallCompleted(address contractAddress, uint256 amount, bytes data, bytes ret)`: here, `data` is the ABI encoded data (with function signatures and parameters) for the call, and `ret` is the raw data returned by the call in ABI encoded bytes format, according to [ABI specification](https://docs.soliditylang.org/en/v0.8.4/abi-spec.html#function-selector-and-argument-encoding). 
+    - `event ExternalCallFailed(address contractAddress, uint256 amount, bytes data, bytes ret)`: the format is same as above
+
+#### Screenshots
+
+##### Request Details
+
+![](https://raw.githubusercontent.com/polymorpher/one-wallet/master/wiki/images/call.png)
+
+##### User Authorizing Request
+
+![](https://raw.githubusercontent.com/polymorpher/one-wallet/master/wiki/images/call-details.png)
+
+ 
 ### Signing Request
 
-Not supported at this time, but it will be some time during the first week of September, 2021.
+Allows the app the ask the user to sign a message using their 1wallet. You may choose whether to add standard Ethereum signed message header to the message (see [EIP-191](https://eips.ethereum.org/EIPS/eip-191)). The signature will be verifiable using `isValidSignature(bytes32,bytes)` method on 1wallet's contract, as described in [EIP-1271](https://eips.ethereum.org/EIPS/eip-1271).
+
+#### Request Parameters
+
+- `message`: a base64 encoded string of the message itself (not including the EIP-191 header)
+- `raw`: (optional, defaults to false) a boolean string (`0` or `false` indicates false value) indicating whether standard signing header (EIP-191) should be prepended to the message or not. If the value is true, the header would not be prepended
+- `duration` (optional) how long the signature should remain valid, in milliseconds. If unspecified, the signature will remain valid permanently.
+- `from`: (optional) the address of the user's 1wallet which the signing **must be** done from. If the user does not have this 1wallet address, the request cannot proceed (thus the user must reject the request). If this parameter is unspecified, the user would be allowed to pick any 1wallet address they own to complete the payment request.
+
+#### Callback Parameters
+
+- `hash`: the 32-byte keccak256 hash of the message (with or without header) which you provided, in hexidecimal representation (0x...)
+- `signature`: the 32-byte signature of the 1wallet corresponds to the message, such that `isValidSignature(hash, signature)` call on the 1wallet address will return true before the signature expires (valid for the duration you specified)
+- `txId`: the transaction id of the call. Again, a successful transaction does not indicate 1wallet succesfully recorded the signature. You should call `isValidSignature(hash, signature)` on the 1wallet to verify the signature is indeed valid, and optionally calling `lookupSignature(hash)` to check the expiry time. You could also use `listSignatures(start, end)` to show all the signatures on the 1wallet for debugging. If things went wrong, you could check the internal calls of the transaction and identify the relevant external calls to determine the cause. Possible events for a signing request are provided in [this section of the code](https://github.com/polymorpher/one-wallet/blob/daa1c1fca2c63c11f2252c871752bfdeb052e72a/code/contracts/SignatureManager.sol#L5)
+
+#### Screenshots
+
+##### Request Details
+
+![](https://raw.githubusercontent.com/polymorpher/one-wallet/master/wiki/images/sign.png)
+
+##### User Authorizing Request
+
+![](https://raw.githubusercontent.com/polymorpher/one-wallet/master/wiki/images/sign-details.png)
