@@ -1,6 +1,8 @@
 # 1wallet App Integration
 
-Currently, 1wallet supports app integration via in-browser redirect (explained below). Several other integration methods are being evaluated and implemented. Some of them are discussed in [#73](https://github.com/polymorpher/one-wallet/issues/73). We are also planning to add integrations to common libraries such as via a web3 provider. Note that, since 1wallet requires the user to provide 6-digit (or 12-digit) code from the authenticator for every transaction, the integration flow would require the user to do so at some point in the 1wallet UI. 
+Currently, 1wallet supports app integration via in-browser redirect or embedded iframe (explained below). Demo code is available at [https://github.com/hypnagonia/1wallet-integration-demo](https://github.com/hypnagonia/1wallet-integration-demo). The demo app is hosted at [https://onewallet-integration.web.app/](https://onewallet-integration.web.app/). 
+
+Several other integration methods are being evaluated and implemented. Some of them are discussed in [#73](https://github.com/polymorpher/one-wallet/issues/73). We are also planning to add integrations to common libraries such as via a web3 provider. Note that, since 1wallet requires the user to provide 6-digit (or 12-digit) code from the authenticator for every transaction, the integration flow would require the user to do so at some point in the 1wallet UI. 
 
 This should not be a problem for most apps that work by sending a request to the wallet (i.e. MetaMask) for every transaction. But for a small category of apps that intend to act a wallet (typically by getting a copy of the user's private key and initialize a wallet instance in the app), it should be understood that the same thing cannot be done with 1wallet. There is no private key, so there is nothing to load. The local data stored by 1wallet is 64MB, so passing it into your app would be non-trivial if your app intends to act as a wallet.
 
