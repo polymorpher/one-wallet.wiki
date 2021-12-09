@@ -1,3 +1,5 @@
+(Quick update 2021-12-09: Many core security mechanisms described on this page is outdated. The code evolved significantly faster than the documentations. This page will be updated over the next few weeks to catch up with the code and discussions in issues / pull requests)
+
 Last Content Update on 2021-05-23 (draft v0.1.5)
 
 - [1-Page Project Summary](http://harmony.one/1wallet) 
