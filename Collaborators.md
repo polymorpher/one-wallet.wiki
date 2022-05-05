@@ -6,7 +6,7 @@
 
 [Darren Lau](https://twitter.com/darrlau): v2 frontend design
 
-[Chee Yeong Lim]: Frontend and UI implementation
+[Chee Yeong Lim](https://github.com/cylim): Frontend and UI implementation
 
 [Ivan Homoliak](https://github.com/ivan-homoliak-sutd): Author of SmartOTP. Extensive review and feedback on overall design, smart contract implementation, and client security
 
