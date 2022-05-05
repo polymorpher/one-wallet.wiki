@@ -1,5 +1,7 @@
 ### Code Contributors
 
+[Aaron Li](https://github.com/polymorpher): all aspects
+
 [Tao Zhou](https://www.linkedin.com/in/tao-zhou-306710102/): Frontend and UI engineering
 
 [John Whitton](https://www.linkedin.com/in/johnwhitton): Testing framework, full test coverage, tools engineering
